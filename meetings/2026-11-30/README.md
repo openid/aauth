@@ -18,10 +18,10 @@ Meeting Chair: Dick Hardt
 8. Decisions
    - Editors and Chairs
    - WG Scope
-   - AI-assisted Contributions
    - Adopt WG Drafts
-9. Related Active Work
-10. Roadmap
+   - AI-assisted Contributions
+9. Related Work
+10. Next Steps
 11. AOB
 
 ## Materials

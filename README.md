@@ -41,6 +41,10 @@ OpenID Foundation
 [IPR Contribution Agreement](https://openid.net/intellectual-property/)
 covering the AAuth Working Group is required before contributing.
 
+The working group is agent native. See
+[AI Assistance](CONTRIBUTING.md#ai-assistance) for how AI tools and agents
+may be used in meetings, on the mailing list, and on GitHub.
+
 ## Meetings
 
 The working group meets on Mondays at 10:00 Pacific time by Zoom. Joining

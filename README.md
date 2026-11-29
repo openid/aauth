@@ -57,8 +57,9 @@ calendar is generated from the
 [OpenID Foundation calendar](https://openid.net/calendar/), which is the
 source of record.
 
-Agents take the working group's meeting notes. Minutes are published in
-[minutes/](minutes/) and on the
+Agents take the working group's meeting notes. Each meeting has a folder in
+[meetings/](meetings/) with its agenda and minutes. Minutes are also
+published on the
 [mailing list](https://lists.openid.net/pipermail/openid-specs-aauth/). See
 [Meeting notes](CONTRIBUTING.md#meeting-notes).
 

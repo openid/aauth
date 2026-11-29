@@ -1,0 +1,41 @@
+# AAuth WG Meeting: 2027-01-25
+
+Monday, January 25, 2027, 10:00–11:00 Pacific, by Zoom. Joining details are in
+the [calendar event](https://openid.github.io/aauth/).
+
+## Agenda
+
+1. Welcome. Reminder of the
+   [IPR Contribution Agreement](https://openid.net/intellectual-property/)
+   and the [Code of Conduct](../../CODE_OF_CONDUCT.md)
+2. Agenda review
+3. Topic (presenter, minutes)
+4. Any other business
+5. Next meeting: 2027-02-01
+
+## Materials
+
+- [Title](file.pdf), presenter
+
+## Minutes
+
+Created by Granola and reviewed by the chairs.
+[Posted to the mailing list](https://lists.openid.net/pipermail/openid-specs-aauth/).
+
+### Attendees
+
+- Name (Organization)
+
+### Discussion
+
+#### Topic
+
+Summary of the discussion.
+
+### Decisions
+
+- Decision. Issue or pull request, if any.
+
+### Action items
+
+- [ ] Owner: action. Issue, if any.

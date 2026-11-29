@@ -48,8 +48,8 @@ charter and information about the working group.
 The AAuth Working Group is agent native, and agents take its meeting notes.
 An AI note-taking service creates the notes for each meeting. The working
 group will start with Granola, and may later use a similar service. The
-chairs review the notes before they are published in [minutes/](minutes/)
-and on the
+chairs review the notes before they are published in the meeting's folder
+in [meetings/](meetings/) and on the
 [mailing list](https://lists.openid.net/pipermail/openid-specs-aauth/). Each
 set of minutes states which service created it. Transcripts are not
 published. Corrections can be sent to the mailing list.

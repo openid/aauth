@@ -21,7 +21,7 @@ Meeting Chair: Dick Hardt
    - Adopt WG Drafts
    - AI-assisted Contributions
 9. Related Work
-10. Next Steps
+10. Proposed Next Steps
 11. AOB
 
 ## Materials

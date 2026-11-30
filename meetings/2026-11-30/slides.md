@@ -616,7 +616,7 @@ The chairs and editors MAY close, without further review, any issue or pull requ
 
 <!-- _class: section -->
 
-# Next Steps
+# Proposed Next Steps
 
 ---
 
@@ -627,7 +627,8 @@ The chairs and editors MAY close, without further review, any issue or pull requ
   - AAuth Protocol
   - AAuth Budgets
 
-- Align on remaining issues to become Implementers Drafts
+- Q: Keep existing structure / refactor?
+- Q: Align on remaining issues to become Implementers Drafts?
 
 ---
 

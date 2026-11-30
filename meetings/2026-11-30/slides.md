@@ -88,23 +88,9 @@ Monday, November 30, 2026 · 10:00 PST · 18:00 UTC
 Meeting Chair: Dick Hardt
 
 ---
+<!-- _class: section -->
 
-# Note Really Well
-
-By attending or participating, you are subject to the OpenID Foundation policies in effect:
-
-All policies: [openid.net/policies](https://openid.net/policies/)
-
-- **Antitrust Policy**
-- **Code of Conduct:** 
-  - act with integrity
-  - treat others with respect
-  - focus on technical merit
-- **IPR Policy:** only Contributors take part in the work
-
-
-<p class="note">Contribution Agreement: <a href="https://openid.net/intellectual-property/">openid.net/intellectual-property</a>. Select "All WGs" or the AAuth WG.</p>
-
+# NOTE WELL
 ---
 
 # Attendance

@@ -43,19 +43,45 @@ Each adopted specification has its own repository under the
 [openid](https://github.com/openid) organization. This repository holds the
 charter and information about the working group.
 
-## Meeting notes
+## AI Assistance
 
-The AAuth Working Group is agent native, and agents take its meeting notes.
-An AI note-taking service creates the notes for each meeting. The working
-group will start with Granola, and may later use a similar service. The
-chairs review the notes before they are published in the meeting's folder
-in [meetings/](meetings/) and on the
+The AAuth Working Group is agent native. Agents take its meeting notes, and
+contributors may use agents in their work on the group's repositories.
+Contributors are responsible for everything they submit, however it was
+produced.
+
+### Meeting notes
+
+An AI note-taking service operated by the chairs creates the official notes
+for each meeting. The working group will start with Granola, and may later
+use a similar service. The chairs review the notes before they are published
+in the meeting's folder in [meetings/](meetings/) and on the
 [mailing list](https://lists.openid.net/pipermail/openid-specs-aauth/). Each
 set of minutes states which service created it. Transcripts are not
-published. Corrections can be sent to the mailing list.
+published.
 
-This is proposed for decision at the working group's first meeting on
-November 30, 2026.
+Corrections are made as pull requests against the published minutes.
+Corrected minutes are posted to the mailing list.
+
+Participants MUST NOT bring their own AI note-taking or transcription tools
+to meetings.
+
+### Mailing list
+
+Messages to the mailing list MUST be written and sent by a human
+contributor. Mailing list posts determine Active Contributor status and are
+the record for working group decisions under the OpenID Foundation Process
+Document. AI tools MAY be used to polish a message. They MUST NOT send
+messages or reply on a contributor's behalf.
+
+### GitHub
+
+Agentic tools MAY be used to create and manage issues and pull requests. The
+contributor whose account the tool acts under is the contributor of record
+and MUST have signed the IPR Contribution Agreement.
+
+The chairs and editors MAY close, without further review, any issue or pull
+request that its contributor has not reviewed or cannot explain.
 
 ## Issues and pull requests
 

@@ -44,6 +44,14 @@ own repository under the [openid](https://github.com/openid) organization.
 | [AAuth Web Agent](https://web-agent.aauth.dev) | Protocol playground |
 | [AAuth Explorer](https://explorer.aauth.dev) | Walkthrough of the protocol flows |
 | [aauth-full-demo](https://github.com/christian-posta/aauth-full-demo) | A2A multi-agent flow with Keycloak and user consent |
+| [ThunderID](https://github.com/thiva-k/thunder/tree/feat/aauth-person-server/backend/internal/aauth) | Person server in the ThunderID IAM stack (Go): person and auth tokens, missions, sub-agents |
+| [aauth-rust](https://gitlab.com/sidecat-dev/aauth-rust) | Rust library for every party: agent, agent provider, resource, person server, access server, and supervision server |
+| [aauth-go](https://gitlab.com/sidecat-dev/aauth-go) | Go library for every party: agent, agent provider, resource, person server, access server, and supervision server |
+| [aauth-conformance](https://gitlab.com/sidecat-dev/aauth-conformance) | Wire-level conformance suite for implementations and deployed servers, with the AAuth Budgets [implementation report](https://gitlab.com/sidecat-dev/aauth-conformance/-/blob/main/reports/budgets-implementation-report.md) and [test vectors](https://gitlab.com/sidecat-dev/aauth-conformance/-/blob/main/vectors/budgets/) for aauth-go and aauth-rust |
+| [aauth.sidecat.dev](https://aauth.sidecat.dev) | Public AAuth servers for every party, in Rust and Go, and a conformance service that grades a deployment by URL |
+| [aauth-supervision-server](https://github.com/xmuruaga/aauth-supervision-server) | Python supervision server for AAuth Supervision |
+| [Regent Protocol](https://get4agent.com) | AAuth Budgets in production at get4agent.com (marketplace resource and provisioning server): allocations, refusals with `required`, the streaming cost-omitted mode, the usage endpoint, and sub-agent delegation |
+| [tokenpony](https://tokenpony.dev) | Metered LLM inference implementing [TPX](https://tokenpony.dev/spec/); adding AAuth Budgets over the same metering core |
 
 To add an implementation, open a pull request against this file.
 

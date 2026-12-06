@@ -1,21 +1,28 @@
 # Resources
 
-## Contributed drafts
+## Specifications
 
-These drafts are the anticipated contributions listed in the
-[charter](charter.md). They are currently maintained as individual
-Internet-Drafts at [dickhardt/AAuth](https://github.com/dickhardt/AAuth).
+The working group adopted these drafts on November 30, 2026. Each has its
+own repository under the [openid](https://github.com/openid) organization.
 
-| Draft | Scope | Editor's copy |
-|---|---|---|
-| [AAuth Protocol](https://datatracker.ietf.org/doc/draft-hardt-oauth-aauth-protocol/) | Agent, person, resource, and auth tokens; access modes; missions; PS–AS federation | [html](https://dickhardt.github.io/AAuth/draft-hardt-oauth-aauth-protocol.html) |
-| [HTTP Signature Keys](https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key/) | The `Signature-Key` header and key discovery that AAuth signs with | [html](https://dickhardt.github.io/signature-key/draft-hardt-httpbis-signature-key.html) |
-| AAuth Supervision | The PS–SS interface where a supervision server decides on the person's behalf | [html](https://dickhardt.github.io/AAuth/draft-hardt-aauth-supervision.html) |
-| [AAuth Events](https://datatracker.ietf.org/doc/draft-hardt-aauth-events/) | Event delivery to agents through their agent provider | [html](https://dickhardt.github.io/AAuth/draft-hardt-aauth-events.html) |
-| [AAuth R3](https://datatracker.ietf.org/doc/draft-hardt-aauth-r3/) | Rich Resource Requests: authorization in MCP, OpenAPI, gRPC, and GraphQL vocabularies | [html](https://dickhardt.github.io/AAuth/draft-hardt-aauth-r3.html) |
-| [AAuth Budgets](https://datatracker.ietf.org/doc/draft-hardt-aauth-budgets/) | Spending ceilings for metered resources | [html](https://dickhardt.github.io/AAuth/draft-hardt-aauth-budgets.html) |
-| [AAuth Bootstrap](https://datatracker.ietf.org/doc/draft-hardt-aauth-bootstrap/) | Informational: how an agent provider enrolls agents and issues agent tokens | [html](https://dickhardt.github.io/AAuth/draft-hardt-aauth-bootstrap.html) |
+| Specification | Scope | Repository | Editor's Copy | Contributed as |
+|---|---|---|---|---|
+| AAuth Protocol 1.0 | Agent, person, resource, and auth tokens; access modes; missions; PS–AS federation | [openid/aauth-protocol](https://github.com/openid/aauth-protocol) | [html](https://openid.github.io/aauth-protocol/main.html) | [draft-hardt-oauth-aauth-protocol](https://datatracker.ietf.org/doc/draft-hardt-oauth-aauth-protocol/) |
+| OpenID Signature Keys 1.0 | The `Signature-Key` header and key discovery that AAuth signs with | [openid/signature-keys](https://github.com/openid/signature-keys) | [html](https://openid.github.io/signature-keys/main.html) | [draft-hardt-httpbis-signature-key](https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key/) |
+| AAuth Supervision 1.0 | The PS–SS interface where a supervision server decides on the person's behalf | [openid/aauth-supervision](https://github.com/openid/aauth-supervision) | [html](https://openid.github.io/aauth-supervision/main.html) | not submitted to the IETF |
+| AAuth Events 1.0 | Event delivery to agents through their agent provider | [openid/aauth-events](https://github.com/openid/aauth-events) | [html](https://openid.github.io/aauth-events/main.html) | [draft-hardt-aauth-events](https://datatracker.ietf.org/doc/draft-hardt-aauth-events/) |
+| AAuth Rich Resource Requests (R3) 1.0 | Authorization in MCP, OpenAPI, gRPC, and GraphQL vocabularies | [openid/aauth-r3](https://github.com/openid/aauth-r3) | [html](https://openid.github.io/aauth-r3/main.html) | [draft-hardt-aauth-r3](https://datatracker.ietf.org/doc/draft-hardt-aauth-r3/) |
+| AAuth Budgets 1.0 | Spending ceilings for metered resources | [openid/aauth-budgets](https://github.com/openid/aauth-budgets) | [html](https://openid.github.io/aauth-budgets/main.html) | [draft-hardt-aauth-budgets](https://datatracker.ietf.org/doc/draft-hardt-aauth-budgets/) |
 
+## Contributed, not adopted
+
+| Draft | Scope | Discussion | Editor's Copy |
+|---|---|---|---|
+| [AAuth Bootstrap Guidance](https://datatracker.ietf.org/doc/draft-hardt-aauth-bootstrap/) | Informational: how an agent provider enrolls agents and issues agent tokens | [openid/aauth-bootstrap](https://github.com/openid/aauth-bootstrap) | [html](https://dickhardt.github.io/AAuth/draft-hardt-aauth-bootstrap.html) |
+
+## Related material in dickhardt/AAuth
+
+- [Updating from -11 to -12](https://github.com/dickhardt/AAuth/tree/main/upgrade-11-to-12)
 - [Updating from -10 to -11](https://github.com/dickhardt/AAuth/tree/main/upgrade-10-to-11)
 - [Interoperability Demo Profile](https://github.com/dickhardt/AAuth/blob/main/interop-demo-profile.md):
   the minimum live pieces needed to show interoperability

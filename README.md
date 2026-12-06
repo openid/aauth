@@ -17,22 +17,26 @@ See the [charter](charter.md) for the scope, deliverables, and schedule.
 
 ## Specifications
 
-The working group plans to develop:
+The working group adopted these drafts on November 30, 2026. Each has its
+own repository under the [openid](https://github.com/openid) organization,
+with its own issue tracker and Editor's Copy:
 
-- AAuth Protocol 1.0
-- AAuth Supervision 1.0
-- AAuth Events 1.0
-- AAuth Rich Resource Requests (R3) 1.0
-- AAuth Budgets 1.0
-- OpenID Signature Key 1.0 (subject to feedback from IETF httpbis)
+| Specification | Repository | Editor's Copy |
+|---|---|---|
+| AAuth Protocol 1.0 | [openid/aauth-protocol](https://github.com/openid/aauth-protocol) | [html](https://openid.github.io/aauth-protocol/main.html) |
+| AAuth Supervision 1.0 | [openid/aauth-supervision](https://github.com/openid/aauth-supervision) | [html](https://openid.github.io/aauth-supervision/main.html) |
+| AAuth Events 1.0 | [openid/aauth-events](https://github.com/openid/aauth-events) | [html](https://openid.github.io/aauth-events/main.html) |
+| AAuth Rich Resource Requests (R3) 1.0 | [openid/aauth-r3](https://github.com/openid/aauth-r3) | [html](https://openid.github.io/aauth-r3/main.html) |
+| AAuth Budgets 1.0 | [openid/aauth-budgets](https://github.com/openid/aauth-budgets) | [html](https://openid.github.io/aauth-budgets/main.html) |
+| OpenID Signature Keys 1.0 (subject to feedback from IETF httpbis) | [openid/signature-keys](https://github.com/openid/signature-keys) | [html](https://openid.github.io/signature-keys/main.html) |
 
-The contributed drafts are currently maintained at
-[dickhardt/AAuth](https://github.com/dickhardt/AAuth). When the working
-group adopts a draft, it moves to its own repository under the
-[openid](https://github.com/openid) organization, with its own issue tracker
-and Editor's Copy. This repository holds the charter and information about
-the working group. See [resources.md](resources.md) for links to the drafts,
-implementations, and related work.
+AAuth Bootstrap Guidance has been contributed but not adopted. Whether to
+adopt it is under discussion in
+[openid/aauth-bootstrap](https://github.com/openid/aauth-bootstrap).
+
+This repository holds the charter and information about the working group.
+See [resources.md](resources.md) for links to the drafts, implementations,
+and related work.
 
 ## Contributing
 
@@ -70,9 +74,11 @@ published on the
 ## Who do I talk to?
 
 - Questions and proposals about an adopted specification are best raised in
-  the issue tracker of that specification's repository. Use this
-  repository's [issue tracker](https://github.com/openid/aauth/issues) for
-  drafts not yet adopted and for the working group itself.
+  the issue tracker of that specification's repository. Use
+  [openid/aauth-bootstrap](https://github.com/openid/aauth-bootstrap/issues)
+  for AAuth Bootstrap Guidance, and this repository's
+  [issue tracker](https://github.com/openid/aauth/issues) for the working
+  group itself.
 - Join the [mailing list](https://lists.openid.net/mailman/listinfo/openid-specs-aauth)
   to follow the working group's announcements and discussions
   (note that only people with an active IPR Contribution Agreement can post

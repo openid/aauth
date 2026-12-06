@@ -13,9 +13,11 @@ Here are some important resources:
 - Join the [mailing list](https://lists.openid.net/mailman/listinfo/openid-specs-aauth)
   to follow the group's announcements and discussions
 - Found a problem, or have a proposal? Raise it in the issue tracker of the
-  specification's repository, or in this repository's
-  [issue tracker](https://github.com/openid/aauth/issues) for drafts not yet
-  adopted and for the working group itself
+  specification's repository, including
+  [openid/aauth-bootstrap](https://github.com/openid/aauth-bootstrap/issues)
+  for AAuth Bootstrap Guidance, which is not yet adopted. Use this
+  repository's [issue tracker](https://github.com/openid/aauth/issues) for
+  the working group itself
 - The chairs can be contacted at
   [openid-specs-aauth-owner@lists.openid.net](mailto:openid-specs-aauth-owner@lists.openid.net)
 - [resources.md](resources.md) links to the contributed drafts,

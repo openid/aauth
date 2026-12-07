@@ -17,22 +17,15 @@ See the [charter](charter.md) for the scope, deliverables, and schedule.
 
 ## Specifications
 
-The working group adopted these drafts on November 30, 2026. Each has its
-own repository under the [openid](https://github.com/openid) organization,
-with its own issue tracker and Editor's Copy:
-
 | Specification | Repository | Editor's Copy |
 |---|---|---|
+| OpenID Signature Keys 1.0 | [openid/signature-keys](https://github.com/openid/signature-keys) | [html](https://openid.github.io/signature-keys/main.html) |
+| AAuth Bootstrap 1.0 | [openid/aauth-bootstrap](https://github.com/openid/aauth-bootstrap) | ---- |
 | AAuth Protocol 1.0 | [openid/aauth-protocol](https://github.com/openid/aauth-protocol) | [html](https://openid.github.io/aauth-protocol/main.html) |
-| AAuth Supervision 1.0 | [openid/aauth-supervision](https://github.com/openid/aauth-supervision) | [html](https://openid.github.io/aauth-supervision/main.html) |
+| AAuth Budgets 1.0 | [openid/aauth-budgets](https://github.com/openid/aauth-budgets) | [html](https://openid.github.io/aauth-budgets/main.html) |
 | AAuth Events 1.0 | [openid/aauth-events](https://github.com/openid/aauth-events) | [html](https://openid.github.io/aauth-events/main.html) |
 | AAuth Rich Resource Requests (R3) 1.0 | [openid/aauth-r3](https://github.com/openid/aauth-r3) | [html](https://openid.github.io/aauth-r3/main.html) |
-| AAuth Budgets 1.0 | [openid/aauth-budgets](https://github.com/openid/aauth-budgets) | [html](https://openid.github.io/aauth-budgets/main.html) |
-| OpenID Signature Keys 1.0 (subject to feedback from IETF httpbis) | [openid/signature-keys](https://github.com/openid/signature-keys) | [html](https://openid.github.io/signature-keys/main.html) |
-
-AAuth Bootstrap Guidance has been contributed but not adopted. Whether to
-adopt it is under discussion in
-[openid/aauth-bootstrap](https://github.com/openid/aauth-bootstrap).
+| AAuth Supervision 1.0 | [openid/aauth-supervision](https://github.com/openid/aauth-supervision) | [html](https://openid.github.io/aauth-supervision/main.html) |
 
 This repository holds the charter and information about the working group.
 See [resources.md](resources.md) for links to the drafts, implementations,

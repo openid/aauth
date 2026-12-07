@@ -26,8 +26,8 @@ the [calendar event](https://openid.github.io/aauth/).
    - https://github.com/openid/aauth/issues/1
    - https://github.com/openid/aauth/issues/7
    - https://github.com/openid/aauth/issues/8
-. Any other business
-. Next meeting: 2026-12-14
+10. Any other business
+11. Next meeting: 2026-12-14
 
 ## Materials
 

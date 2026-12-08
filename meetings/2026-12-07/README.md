@@ -56,8 +56,6 @@ Created by Granola and reviewed by the chairs.
 
 ### Attendees
 
-
-
 - Dick Hardt (Hellō)
 - Mike Leszcz (OIDF)
 - Heather Flanagan (Spherical Cow Consulting)

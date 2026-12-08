@@ -117,10 +117,6 @@ Created by Granola and reviewed by the chairs.
 
 ### Discussion
 
-#### Meeting time and co-chair
-
-King Yew Choo asked whether the meeting time was settled. Dick said the alternate time proposed on the list should have been on the agenda and can be discussed further. Christian Posta was not on the call, so his appointment as co-chair was deferred.
-
 #### AAuth Bootstrap
 
 Dick explained that bootstrap covers how an agent gets its initial agent token from its agent provider. The two are usually part of the same system, so there is little interop need, and the document is guidance rather than a specification. Eric Leleu asked whether anything in bootstrap affects protocol interop; Dick said no. Andrii Deinega said bootstrap should stay underspecified because platforms differ too much, with at most one simple case for interop testing; he also raised reattestation, as SPIFFE does for workloads. Denis Gerić and King Yew Choo supported adoption; King noted that for payments a hardware-held agent key matters. Thilina Senarath noted that desktop, mobile and workload bootstrap differ. Ben Curtis suggested voting with thumbs-up reactions in chat, which the group used. Joshua Gay noted in chat that the protocol expects the key-refresh ceremony (jkt-jwt) but only the bootstrap guide defines it, which leaves open whether that ceremony is normative.

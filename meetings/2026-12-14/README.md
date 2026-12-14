@@ -9,13 +9,13 @@ the [calendar event](https://openid.github.io/aauth/).
    [IPR Contribution Agreement](https://openid.net/intellectual-property/)
    and the [Code of Conduct](../../CODE_OF_CONDUCT.md)
 2. Agenda review
-3. Topic (presenter, minutes)
+3. Registrations [1]
 4. Any other business
 5. Next meeting: 2026-12-21
 
 ## Materials
 
-- [Title](file.pdf), presenter
+[1] [Registrations](../../registrations.md)
 
 ## Minutes
 

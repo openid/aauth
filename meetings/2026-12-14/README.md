@@ -10,12 +10,14 @@ the [calendar event](https://openid.github.io/aauth/).
    and the [Code of Conduct](../../CODE_OF_CONDUCT.md)
 2. Agenda review
 3. Registrations [1]
-4. Any other business
-5. Next meeting: 2026-12-21
+4. PQC in OpenID Signature Keys [2]
+5. Any other business
+6. Next meeting: 2026-12-21
 
 ## Materials
 
 [1] [Registrations](../../registrations.md)
+[2] [OpenID Signature Keys](https://openid.github.io/signature-keys/main.html)
 
 ## Minutes
 

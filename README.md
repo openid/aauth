@@ -29,7 +29,8 @@ See the [charter](charter.md) for the scope, deliverables, and schedule.
 
 This repository holds the charter and information about the working group.
 See [resources.md](resources.md) for links to the drafts, implementations,
-and related work.
+and related work, and [registrations.md](registrations.md) for the status of
+the IANA and OpenID Foundation registrations the drafts request.
 
 ## Contributing
 

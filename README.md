@@ -49,9 +49,11 @@ The working group meets on Mondays at 10:00 Pacific time by Zoom. Joining
 details are in the calendar event.
 
 <!-- next-meeting:start -->
-**Next meeting:** Monday, December 21, 2026, 10:00–11:00 PST (13:00 EST · 18:00 UTC · 19:00 CET)
+**Next meeting:** Monday, January 11, 2026, 10:00–11:00 PST (13:00 EST · 18:00 UTC · 19:00 CET)
 
-No meeting on Monday, December 28, 2026 or Monday, January 4, 2027.
+*Monday, December 21 meeting cancelled as neither chair is available*
+
+No meeting on December 21 & 28, 2026 or January 4, 2027.
 <!-- next-meeting:end -->
 
 [Add the meetings to your calendar](https://openid.github.io/aauth/). The

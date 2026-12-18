@@ -51,7 +51,7 @@ details are in the calendar event.
 <!-- next-meeting:start -->
 **Next meeting:** Monday, January 11, 2027, 10:00–11:00 PST (13:00 EST · 18:00 UTC · 19:00 CET)
 
-No meeting on Monday, December 21, 2026, Monday, December 28, 2026 or Monday, January 4, 2027.
+No meeting on Monday, December 21, 2026, Monday, December 28, 2026, Monday, January 4, 2027 or Monday, January 18, 2027.
 <!-- next-meeting:end -->
 
 [Add the meetings to your calendar](https://openid.github.io/aauth/). The

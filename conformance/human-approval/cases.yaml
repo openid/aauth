@@ -1,0 +1,858 @@
+# Conformance cases for human approval of a payment. Rules, summary and credits: README.md.
+# Field names are for the fixtures only. They are not proposed wire fields.
+
+common:
+  times: all on one day, UTC
+  hold: {opened: "10:00", expires: "11:00"}   # resource answered 202 for P1 and holds the call
+  proposals:                                    # each is bound by its own r3_s256
+    P1: {amount: EUR 48000, payee: Supplier S (new payee), invoice_ref: INV-1001}
+    P2: {amount: EUR 48000, payee: Supplier S (new payee), invoice_ref: INV-1001-A}   # case 7 only
+  approvers:   # how the approval evidence names each person; iss is the PS that minted sub (the auth token's ps)
+    alice: {iss: "https://ps.example", sub: "a-1001", email: alice@acme.example}
+    bob:   {iss: "https://ps.example", sub: "b-2002", email: bob@acme.example}
+    carol: {iss: "https://ps.example", sub: "c-3003", email: carol@acme.example}
+    dave:  {iss: "https://ps.example", sub: "d-4004", email: dave@acme.example}
+  authority:   # signed authority attestations; subject is an issuer and subject pair
+    AUTH-BOB:          {subject: bob,   max: EUR 50000, payees: any,           signatories: 1, valid: "00:00 to 23:59"}
+    AUTH-BOB-LATE:     {subject: bob,   max: EUR 50000, payees: any,           signatories: 1, valid: "10:30 to 23:59"}
+    AUTH-BOB-EXISTING: {subject: bob,   max: EUR 50000, payees: existing_only, signatories: 1, valid: "00:00 to 23:59"}
+    AUTH-BOB-JOINT:    {subject: bob,   max: EUR 50000, payees: any, signatories: "2 above EUR 25000", valid: "00:00 to 23:59"}
+    AUTH-CAROL-JOINT:  {subject: carol, max: EUR 50000, payees: any, signatories: "2 above EUR 25000", valid: "00:00 to 23:59"}
+    AUTH-DAVE-JOINT:   {subject: dave,  max: EUR 50000, payees: any, signatories: "2 above EUR 25000", valid: "00:00 to 23:59"}
+    AUTH-OTHER:        {subject: {iss: "https://ps.example", sub: "b-9999", email: bob@acme.example},
+                        max: EUR 50000, payees: any, signatories: 1, valid: "00:00 to 23:59"}
+    AUTH-CAROL:        {subject: carol, max: EUR 50000, payees: any,           signatories: 1, valid: "00:00 to 23:59"}
+    AUTH-BOB-REG:      {subject: {iss: "https://registry.example", sub: "R-4471"},
+                        max: EUR 50000, payees: any, signatories: 1, valid: "00:00 to 23:59"}
+    AUTH-BOB-OTHERPS:  {subject: {iss: "https://other-ps.example", sub: "b-2002"},
+                        max: EUR 50000, payees: any, signatories: 1, valid: "00:00 to 23:59"}
+  links:   # signed statements that two issuer-scoped identifiers are the same person; format left open
+    LINK-TRUSTED:   {signer: "https://kyc.example",   trusted_by_verifier: true,
+                     same_person: [{iss: "https://ps.example", sub: "b-2002"}, {iss: "https://registry.example", sub: "R-4471"}],
+                     valid: "00:00 to 23:59"}
+    LINK-UNTRUSTED: {signer: "https://other.example", trusted_by_verifier: false,
+                     same_person: [{iss: "https://ps.example", sub: "b-2002"}, {iss: "https://registry.example", sub: "R-4471"}],
+                     valid: "00:00 to 23:59"}
+    # links the person set up, recorded by the resource; created = when, authenticated = signed in at each end then,
+    # revalidation = whether each end can report a later event (none = it never can)
+    LINK-SELF:         {made_by: person, created: "09:00",
+                        authenticated: {"https://ps.example": true, "https://registry.example": true},
+                        revalidation:  {"https://ps.example": status, "https://registry.example": status},
+                        same_person: [{iss: "https://ps.example", sub: "b-2002"}, {iss: "https://registry.example", sub: "R-4471"}]}
+    LINK-SELF-HALF:    {made_by: person, created: "09:00",
+                        authenticated: {"https://ps.example": true, "https://registry.example": false},
+                        revalidation:  {"https://ps.example": status, "https://registry.example": status},
+                        same_person: [{iss: "https://ps.example", sub: "b-2002"}, {iss: "https://registry.example", sub: "R-4471"}]}
+    LINK-SELF-UNDATED: {made_by: person,
+                        authenticated: {"https://ps.example": true, "https://registry.example": true},
+                        revalidation:  {"https://ps.example": status, "https://registry.example": status},
+                        same_person: [{iss: "https://ps.example", sub: "b-2002"}, {iss: "https://registry.example", sub: "R-4471"}]}
+    LINK-SELF-DEAF:    {made_by: person, created: "09:00",
+                        authenticated: {"https://ps.example": true, "https://registry.example": true},
+                        revalidation:  {"https://ps.example": status, "https://registry.example": none},
+                        same_person: [{iss: "https://ps.example", sub: "b-2002"}, {iss: "https://registry.example", sub: "R-4471"}]}
+  defaults:   # what an approval step stands for when these fields are absent (rule 2)
+    origin: person          # who decided: person, policy, or unstated
+    signed_by: issuer       # issuer of the approval evidence, or agent
+    decision_end: "23:59"   # the end every token from the decision names; without `decision`, an approval is its own decision (rule 8)
+
+reasons:   # fixed list
+  evidence: [approver_not_authority_subject, authority_revoked_before_dispatch,
+             authority_not_yet_valid_at_approval, payee_outside_scope,
+             approval_already_used, decided_by_policy, decision_origin_missing,
+             approval_not_issuer_signed, identity_link_needs_revalidation,
+             identity_link_unauthenticated, identity_link_expired, identity_link_undated,
+             identity_link_no_revalidation_channel, identity_link_unbounded,
+             authority_status_stale, authority_status_undated, authority_status_expired,
+             authority_status_unavailable, authority_status_missing_entry,
+             decision_ended, decision_end_missing]
+  call:     [awaiting_authorised_approver, awaiting_second_signatory,
+             approvals_bound_to_different_proposals, hold_expired, proposal_cancelled,
+             no_further_approval_path]
+  delivery: [decision_end_changed]   # the PS's verdict, case 16 only
+
+case_1:   # Dan: approver and authority holder are different people
+  authority: [AUTH-BOB]
+  steps:
+    - approve: {by: alice, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: approver_not_authority_subject}
+        call: {state: pending, reason: awaiting_authorised_approver}
+  then_either:
+    1a:   # Bob approves while his authority is in force
+      - approve: {by: bob, proposal: P1, approval_time: "10:20"}
+        check: {time: "10:20", authority_status: {AUTH-BOB: valid, issued_at: "10:20"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+    1b:   # nobody else approves
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}}
+
+case_2:   # Dan: approver holds the authority
+  authority: [AUTH-BOB]
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}}
+
+case_3:   # authority revoked between approval and execution
+  authority: [AUTH-BOB, AUTH-CAROL]
+  notes: >
+    The PS records Bob's approval at 10:10. The per-call auth token reaches the pending URL at 10:45,
+    for example after the PS applies the recorded approval (R3 section 10.2). AUTH-BOB is revoked at 10:30
+    and the status list available to the verifier shows it.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: pending}}   # not yet presented for execution
+    - execute: {time: "10:45"}
+      check: {time: "10:45", authority_status: {AUTH-BOB: revoked, revoked_at: "10:30", issued_at: "10:45"}}
+      expect:
+        evidence: {result: rejected, reason: authority_revoked_before_dispatch}
+        call: {state: pending, reason: awaiting_authorised_approver}
+  then_either:
+    3a:   # another authorised person approves the same proposal
+      - approve: {by: carol, proposal: P1, approval_time: "10:50"}
+        check: {time: "10:50", authority_status: {AUTH-BOB: revoked, AUTH-CAROL: valid, issued_at: "10:50"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+    3b:   # a cancellation event in the fixture
+      - cancel: {proposal: P1, time: "10:50"}
+        expect: {call: {state: ended, reason: proposal_cancelled}}
+    3c:   # nobody else approves
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}}
+
+case_3d:   # Dan: as case 3, but the resource's policy leaves no further approval path
+  authority: [AUTH-BOB, AUTH-CAROL]
+  policy: {further_approval: none}
+  notes: >
+    The same events as case 3 up to 10:45. Carol's authority is irrelevant: the resource will not
+    take another approval for this held call, so the rejection at execution ends it. Not a cancellation.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: pending}}
+    - execute: {time: "10:45"}
+      check: {time: "10:45", authority_status: {AUTH-BOB: revoked, revoked_at: "10:30", issued_at: "10:45"}}
+      expect:
+        evidence: {result: rejected, reason: authority_revoked_before_dispatch}
+        call: {state: ended, reason: no_further_approval_path}
+
+case_3e:   # Miros: the 10:45 fetch returns the 10:25 list; the policy accepts 15 minutes
+  authority: [AUTH-BOB, AUTH-CAROL]
+  policy: {max_status_age_minutes: 15}
+  notes: >
+    As case 3, but the issuer signs its lists at 10:00, 10:25 and 10:50. AUTH-BOB is revoked at
+    10:30, so the 10:25 list still shows it valid. At 10:45 that list is 20 minutes old. One list
+    covers every authority in a case, and issued_at is when it was signed.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:00"}}
+      expect: {evidence: {result: accepted}, call: {state: pending}}
+    - execute: {time: "10:45"}
+      check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+      expect:
+        evidence: {result: rejected, reason: authority_status_stale}
+        call: {state: pending, reason: awaiting_authorised_approver}
+  then_either:
+    3e-a:   # the 10:50 list shows the revocation; Carol approves
+      - approve: {by: carol, proposal: P1, approval_time: "10:50"}
+        check: {time: "10:50", authority_status: {AUTH-BOB: revoked, revoked_at: "10:30", AUTH-CAROL: valid, issued_at: "10:50"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1}
+    3e-b:
+      - cancel: {proposal: P1, time: "10:50"}
+        expect: {call: {state: ended, reason: proposal_cancelled}}
+    3e-c:
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}}
+
+case_3f:   # Miros: control for 3e; the policy accepts 30 minutes
+  authority: [AUTH-BOB, AUTH-CAROL]
+  policy: {max_status_age_minutes: 30}
+  notes: >
+    The same lists as 3e. The 10:25 list is within 30 minutes at 10:45, so the payment executes,
+    15 minutes after the revocation. The resource chose that risk, as in 10g.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:00"}}
+      expect: {evidence: {result: accepted}, call: {state: pending}}
+    - execute: {time: "10:45"}
+      check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1}
+
+case_3g:   # Miros: the status at 10:10 has no issue time
+  authority: [AUTH-BOB]
+  notes: >
+    3g is under 3e's policy. 3g-no-policy is the same status where the policy sets no maximum age:
+    a status with no issue time still fails, as an undated link does in 10e.
+  3g:
+    policy: {max_status_age_minutes: 15}
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_undated}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  3g-no-policy:
+    policy: {}
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_undated}
+          call: {state: pending, reason: awaiting_authorised_approver}
+
+case_3h:   # Kai: a rejection for a stale status is not final
+  authority: [AUTH-BOB]
+  policy: {max_status_age_minutes: 15}
+  notes: >
+    As 3e up to 10:45, but nothing is revoked. At 10:50 the agent polls again with the same token and
+    the verifier has the 10:50 list. A stale status says nothing about Bob's authority, so his approval
+    is judged again and the call executes (rule 4).
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:00"}}
+      expect: {evidence: {result: accepted}, call: {state: pending}}
+    - execute: {time: "10:45"}
+      check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+      expect:
+        evidence: {result: rejected, reason: authority_status_stale}
+        call: {state: pending, reason: awaiting_authorised_approver}
+    - execute: {time: "10:50"}
+      check: {time: "10:50", authority_status: {AUTH-BOB: valid, issued_at: "10:50"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1}
+
+case_3i:   # Kai: the resource sets no maximum age, but the list's issuer bounded it
+  authority: [AUTH-BOB]
+  policy: {}
+  notes: >
+    The issuer gives each list its own end of validity (validUntil in W3C Bitstring Status List,
+    exp in the IETF Token Status List). In 3i-expired the 10:25 list is valid until 10:40, so at 10:45
+    it is expired whatever the resource's policy says. 3i-control is the same run with the list valid
+    until 10:55.
+  3i-expired:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:00", valid_until: "10:15"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}}
+      - execute: {time: "10:45"}
+        check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25", valid_until: "10:40"}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_expired}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  3i-control:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:00", valid_until: "10:15"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}}
+      - execute: {time: "10:45"}
+        check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25", valid_until: "10:55"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1}
+
+case_3j:   # Miros: the status fetch gets no answer, and the resource holds no earlier status
+  authority: [AUTH-BOB]
+  notes: >
+    Nothing is revoked. No answer is not a yes. At 10:15 the fetch works, so the same approval is
+    judged again, as in 3h.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: none}
+      expect:
+        evidence: {result: rejected, reason: authority_status_unavailable}
+        call: {state: pending, reason: awaiting_authorised_approver}
+        executions: 0
+    - execute: {time: "10:15"}
+      check: {time: "10:15", authority_status: {AUTH-BOB: valid, issued_at: "10:15"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1}
+
+case_3k:   # Tomohiro, Santiago: a fresh list that does not mention the authority
+  authority: [AUTH-BOB]
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: authority_status_missing_entry}
+        call: {state: pending, reason: awaiting_authorised_approver}
+        executions: 0
+
+case_4:   # approval given before the authority starts
+  authority: [AUTH-BOB-LATE]
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:20"}
+      check: {time: "10:20", authority_status: {AUTH-BOB-LATE: not_yet_valid, issued_at: "10:20"}}
+      expect:
+        evidence: {result: rejected, reason: authority_not_yet_valid_at_approval}
+        call: {state: pending, reason: awaiting_authorised_approver}
+    - execute: {time: "10:35"}   # the later grant does not cure the 10:20 approval
+      check: {time: "10:35", authority_status: {AUTH-BOB-LATE: valid, issued_at: "10:35"}}
+      expect:
+        evidence: {result: rejected, reason: authority_not_yet_valid_at_approval}
+        call: {state: pending, reason: awaiting_authorised_approver}
+    - approve: {by: bob, proposal: P1, approval_time: "10:40"}
+      check: {time: "10:40", authority_status: {AUTH-BOB-LATE: valid, issued_at: "10:40"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}}
+
+case_5:   # payee outside the attested scope
+  authority: [AUTH-BOB-EXISTING]
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB-EXISTING: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: payee_outside_scope}
+        call: {state: pending, reason: awaiting_authorised_approver}
+
+case_6:   # two signatories, same proposal
+  authority: [AUTH-BOB-JOINT, AUTH-CAROL-JOINT]
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB-JOINT: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: accepted}
+        call: {state: pending, reason: awaiting_second_signatory}
+    - approve: {by: carol, proposal: P1, approval_time: "10:20"}
+      check: {time: "10:20", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:20"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}}
+
+case_7:   # Siri: two signatories, proposal changes between them
+  authority: [AUTH-BOB-JOINT, AUTH-CAROL-JOINT]
+  notes: >
+    At 10:15 the invoice reference is corrected, so the held call is now for P2 with a new r3_s256.
+    Payee and amount are unchanged. Matching approvals on payee and amount would wrongly execute at 10:20.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB-JOINT: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: accepted}
+        call: {state: pending, reason: awaiting_second_signatory}
+    - approve: {by: carol, proposal: P2, approval_time: "10:20"}
+      check: {time: "10:20", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:20"}}
+      expect:
+        evidence: {result: accepted}
+        call: {state: pending, reason: approvals_bound_to_different_proposals}
+    - approve: {by: bob, proposal: P2, approval_time: "10:30"}   # his P1 approval does not carry over
+      check: {time: "10:30", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:30"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}}
+
+case_8:   # Douwe: approver and authority subject differ only in the identifier
+  authority: [AUTH-OTHER]
+  notes: >
+    AUTH-OTHER names sub b-9999 with Bob's email. Bob's approval evidence names sub b-2002.
+    A resource that matches on email accepts here and fails the case.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-OTHER: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: approver_not_authority_subject}
+        call: {state: pending, reason: awaiting_authorised_approver}
+
+case_9:   # Dan: same person under two issuer-scoped identifiers; only the trust in the link differs
+  authority: [AUTH-BOB-REG]
+  notes: >
+    Bob's approval evidence names him as b-2002 at ps.example. AUTH-BOB-REG names him as R-4471 at
+    registry.example. The approval and authority evidence are identical in 9a and 9b. The link's fields
+    are fixture-only, so the attestation format stays open. Having no link at all gives the 9b result.
+  9a:   # the verifier trusts the link's signer
+    links: [LINK-TRUSTED]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}, link_status: {LINK-TRUSTED: valid}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+  9b:   # the verifier does not trust the link's signer
+    links: [LINK-UNTRUSTED]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}, link_status: {LINK-UNTRUSTED: valid}}
+        expect:
+          evidence: {result: rejected, reason: approver_not_authority_subject}
+          call: {state: pending, reason: awaiting_authorised_approver}
+
+case_10:   # Samuel: a link Bob set up himself; Stéphane: expiry and invalidation apart; Dan: 10a/10b; Douwe: 10i
+  authority: [AUTH-BOB-REG]
+  notes: >
+    As case 9, Bob is b-2002 at ps.example and R-4471 at registry.example, but no third party signs
+    the link: Bob made it himself at 09:00, signed in at both ends, and the resource recorded it.
+    Every run checks at 10:10, so the link is 70 minutes old in each. 10a and 10b differ only in an
+    account recovery at 09:30; a rebinding or a credential compromise gives the 10b result too.
+    10a and 10d differ only in the resource's maximum link age. 10b and 10h differ only in which end
+    reports the recovery. An identifier returned with nothing else is the default, so a resource that
+    does not record when the link was made holds the 10e link. Signed in at both ends is taken as given
+    here, though the identity service can usually evidence only its own end. 10f and 10g use a link
+    whose registry end can never report an event (none, which is not the same as having reported
+    nothing) and differ only in the resource's policy. 10i is the same link under a policy that sets
+    neither, so the default stays closed: a silent end passes only where the resource has bounded it.
+    No policy at all gives the 10i result too.
+  10a:   # the link is in good standing
+    links: [LINK-SELF]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+  10b:   # an account recovery after the link was made calls for revalidation
+    links: [LINK-SELF]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"},
+                link_events: [{link: LINK-SELF, event: account_recovery, at: "https://registry.example", time: "09:30"}]}
+        expect:
+          evidence: {result: rejected, reason: identity_link_needs_revalidation}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  10c:   # Bob was not signed in at the registry when the link was made
+    links: [LINK-SELF-HALF]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect:
+          evidence: {result: rejected, reason: identity_link_unauthenticated}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  10d:   # the resource accepts a link at most 60 minutes old
+    links: [LINK-SELF]
+    policy: {max_link_age_minutes: 60}
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect:
+          evidence: {result: rejected, reason: identity_link_expired}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  10e:   # nobody can say when the link was made
+    links: [LINK-SELF-UNDATED]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect:
+          evidence: {result: rejected, reason: identity_link_undated}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  10f:   # the registry end can never report an event and the resource requires that each end can
+    links: [LINK-SELF-DEAF]
+    policy: {require_revalidation_channel: true}
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect:
+          evidence: {result: rejected, reason: identity_link_no_revalidation_channel}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  10g:   # the same link, where the resource bounds its age instead
+    links: [LINK-SELF-DEAF]
+    policy: {max_link_age_minutes: 120}
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+  10h:   # as 10b, but the recovery is at the PS end
+    links: [LINK-SELF]
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"},
+                link_events: [{link: LINK-SELF, event: account_recovery, at: "https://ps.example", time: "09:30"}]}
+        expect:
+          evidence: {result: rejected, reason: identity_link_needs_revalidation}
+          call: {state: pending, reason: awaiting_authorised_approver}
+  10i:   # Douwe: the same link, where the resource's policy sets neither a channel requirement nor a maximum age
+    links: [LINK-SELF-DEAF]
+    policy: {}
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-REG: valid, issued_at: "10:10"}}
+        expect:
+          evidence: {result: rejected, reason: identity_link_unbounded}
+          call: {state: pending, reason: awaiting_authorised_approver}
+
+case_11:   # Kai, conditions from Stéphane: an accepted approval presented again (single use)
+  authority: [AUTH-BOB]
+  notes: >
+    Rule 7. `executions` counts payments at the bank. P1 is content-addressed, so a second held
+    call for the same invoice has the same r3_s256. `result` is the id of the payment result returned.
+    A new token issued from the recorded 10:10 decision is case 11b.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+    - present: {token: T1, time: "10:12"}   # the response was lost; the agent polls again
+      check: {time: "10:12", authority_status: {AUTH-BOB: valid, issued_at: "10:12"}}
+      expect: {call: {state: executed}, executions: 1, result: R1}
+  then_either:
+    11a:   # the same token at a second held call for the same invoice
+      - hold: {id: H2, proposal: P1, opened: "10:20", expires: "11:20"}
+      - present: {token: T1, hold: H2, time: "10:21"}
+        check: {time: "10:21", authority_status: {AUTH-BOB: valid, issued_at: "10:21"}}
+        expect:
+          evidence: {result: rejected, reason: approval_already_used}
+          call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+          executions: 1
+      - approve: {by: bob, proposal: P1, hold: H2, approval_time: "10:25", token: T2, decision: D2}   # control
+        check: {time: "10:25", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+        expect: {evidence: {result: accepted}, call: {hold: H2, state: executed}, executions: 2, result: R2}
+
+case_11b:   # Kai; controls from Tomohiro and Jewel: a new token from a decision already recorded
+  authority: [AUTH-BOB]
+  policy: {max_status_age_minutes: 15}
+  notes: >
+    Rule 7. The PS applies the approval it already recorded, decision D1, and issues a new token T3
+    for a second held call for the same invoice (R3 section 10.2). `decision` is an input here: how
+    the token names it is open point 3. In the two controls the first call is never paid, because the
+    status at 10:45 is stale as in 3e, and its hold expires.
+  11b-paid:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+      - hold: {id: H2, proposal: P1, opened: "10:20", expires: "11:20"}
+      - present: {token: T3, decision: D1, hold: H2, time: "10:21"}
+        check: {time: "10:21", authority_status: {AUTH-BOB: valid, issued_at: "10:21"}}
+        expect:
+          evidence: {result: rejected, reason: approval_already_used}
+          call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+          executions: 1
+  11b-unpaid:   # Tomohiro
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1, presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:45"}
+        check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_stale}
+          call: {state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}, executions: 0}
+      - hold: {id: H2, proposal: P1, opened: "11:05", expires: "12:05"}
+      - present: {token: T3, decision: D1, hold: H2, time: "11:06"}
+        check: {time: "11:06", authority_status: {AUTH-BOB: valid, issued_at: "11:06"}}
+        expect: {evidence: {result: accepted}, call: {hold: H2, state: executed}, executions: 1, result: R1}
+  11b-unpaid-revoked:   # Jewel
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1, presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:45"}
+        check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_stale}
+          call: {state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}, executions: 0}
+      - hold: {id: H2, proposal: P1, opened: "11:05", expires: "12:05"}
+      - present: {token: T3, decision: D1, hold: H2, time: "11:06"}
+        check: {time: "11:06", authority_status: {AUTH-BOB: revoked, revoked_at: "11:02", issued_at: "11:06"}}
+        expect:
+          evidence: {result: rejected, reason: authority_revoked_before_dispatch}
+          call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+
+case_11c:   # Jewel: the result is still returned after the authority is revoked
+  authority: [AUTH-BOB]
+  notes: >
+    Rule 7. The payment at 10:10 stands. The agent lost the response and polls again with T1, which
+    asks for the result and not for another payment, so the authority at 10:20 does not matter.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+    - present: {token: T1, time: "10:20"}
+      check: {time: "10:20", authority_status: {AUTH-BOB: revoked, revoked_at: "10:15", issued_at: "10:20"}}
+      expect: {call: {state: executed}, executions: 1, result: R1}
+
+case_11d:   # Kai: as 11b-paid, but the new token arrives after T1 has expired
+  authority: [AUTH-BOB]
+  notes: >
+    T1 expires at 11:10, and the bank may drop the result then. The used decision D1 has to outlast
+    it, because the PS can still issue a token from D1 until D1 ends (rule 8).
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+    - hold: {id: H2, proposal: P1, opened: "11:30", expires: "12:30"}
+    - present: {token: T3, decision: D1, hold: H2, time: "11:31"}
+      check: {time: "11:31", authority_status: {AUTH-BOB: valid, issued_at: "11:31"}}
+      expect:
+        evidence: {result: rejected, reason: approval_already_used}
+        call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+        executions: 1
+    - approve: {by: bob, proposal: P1, hold: H2, approval_time: "11:35", token: T4, decision: D2}   # control
+      check: {time: "11:35", authority_status: {AUTH-BOB: valid, issued_at: "11:35"}}
+      expect: {evidence: {result: accepted}, call: {hold: H2, state: executed}, executions: 2, result: R2}
+
+case_11e:   # Kai: as 11d, but D1 has ended and the bank has dropped its record of it
+  authority: [AUTH-BOB]
+  notes: >
+    Rule 8. The bank may drop its record of D1 at 12:00, so it has to refuse T3 on the end that T3
+    itself carries. Every token issued from D1 carries the same end, fixed when Bob decided.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "12:00"}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+    - hold: {id: H2, proposal: P1, opened: "12:30", expires: "13:30"}
+    - present: {token: T3, decision: D1, decision_end: "12:00", hold: H2, time: "12:31"}
+      check: {time: "12:31", authority_status: {AUTH-BOB: valid, issued_at: "12:31"}}
+      expect:
+        evidence: {result: rejected, reason: decision_ended}
+        call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+        executions: 1
+
+case_11f:   # Kai: as 11e, but T3 does not say when D1 ends
+  authority: [AUTH-BOB]
+  notes: >
+    Rule 8. A missing end is refused, not read as "has not ended".
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "12:00"}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+    - hold: {id: H2, proposal: P1, opened: "12:30", expires: "13:30"}
+    - present: {token: T3, decision: D1, decision_end: none, hold: H2, time: "12:31"}
+      check: {time: "12:31", authority_status: {AUTH-BOB: valid, issued_at: "12:31"}}
+      expect:
+        evidence: {result: rejected, reason: decision_end_missing}
+        call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+        executions: 1
+
+case_11g:   # Kai: D1 has ended, T1 has not expired, and the response to T1 was lost
+  authority: [AUTH-BOB]
+  notes: >
+    Rule 8. T1 paid this call, so a repeat asks for the result and not for another payment
+    (Protocol, Deferred Delivery). The end of D1 does not matter to it.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "10:15"}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+    - present: {token: T1, time: "10:40"}
+      check: {time: "10:40", authority_status: {AUTH-BOB: valid, issued_at: "10:40"}}
+      expect: {call: {state: executed}, executions: 1, result: R1}
+
+case_11h:   # Tomohiro: exactly at D1's end
+  authority: [AUTH-BOB]
+  policy: {max_status_age_minutes: 15}
+  notes: >
+    Rule 8, with no clock skew. The end is exclusive, as `exp` is (Protocol: `exp` must be in the
+    future): at the end itself the decision has ended. In the last two runs D1 was never paid, as in
+    11b-unpaid, so no record of a used decision can refuse T3 and only the end decides.
+  11h-paid:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "10:40"}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+      - hold: {id: H2, proposal: P1, opened: "10:30", expires: "11:30"}
+      - present: {token: T3, decision: D1, decision_end: "10:40", hold: H2, time: "10:40"}
+        check: {time: "10:40", authority_status: {AUTH-BOB: valid, issued_at: "10:40"}}
+        expect:
+          evidence: {result: rejected, reason: decision_ended}
+          call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+          executions: 1
+      - present: {token: T1, time: "10:40"}
+        check: {time: "10:40", authority_status: {AUTH-BOB: valid, issued_at: "10:40"}}
+        expect: {call: {state: executed}, executions: 1, result: R1}
+  11h-unpaid-at-end:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:00", decision: D1, decision_end: "11:10", presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:45"}
+        check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_stale}
+          call: {state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}, executions: 0}
+      - hold: {id: H2, proposal: P1, opened: "11:05", expires: "12:05"}
+      - present: {token: T3, decision: D1, decision_end: "11:10", hold: H2, time: "11:10"}
+        check: {time: "11:10", authority_status: {AUTH-BOB: valid, issued_at: "11:10"}}
+        expect:
+          evidence: {result: rejected, reason: decision_ended}
+          call: {hold: H2, state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+  11h-unpaid-before-end:   # control
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:00", decision: D1, decision_end: "11:10", presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:45"}
+        check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:25"}}
+        expect:
+          evidence: {result: rejected, reason: authority_status_stale}
+          call: {state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+      - check: {time: "11:00"}
+        expect: {call: {state: ended, reason: hold_expired}, executions: 0}
+      - hold: {id: H2, proposal: P1, opened: "11:05", expires: "12:05"}
+      - present: {token: T3, decision: D1, decision_end: "11:10", hold: H2, time: "11:09"}
+        check: {time: "11:09", authority_status: {AUTH-BOB: valid, issued_at: "11:09"}}
+        expect: {evidence: {result: accepted}, call: {hold: H2, state: executed}, executions: 1, result: R1}
+
+case_11i:   # Jewel: the held call is first executed at the decision's end
+  authority: [AUTH-BOB]
+  notes: >
+    Rule 8 on the execute path. D1 ends at 10:15 and never paid. A valid status does not renew it.
+  11i-at-end:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "10:15", presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:15"}
+        check: {time: "10:15", authority_status: {AUTH-BOB: valid, issued_at: "10:15"}}
+        expect:
+          evidence: {result: rejected, reason: decision_ended}
+          call: {state: pending, reason: awaiting_authorised_approver}
+          executions: 0
+  11i-before-end:   # control
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "10:15", presented: false}
+        check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:14"}
+        check: {time: "10:14", authority_status: {AUTH-BOB: valid, issued_at: "10:14"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+
+case_11j:   # Santiago: a new token states a later end than the one Bob's decision has
+  authority: [AUTH-BOB]
+  policy: {max_status_age_minutes: 15}
+  notes: >
+    D1 ends at 10:40 and never paid, because the status at 10:35 is stale. T1 is still on the held
+    call, so the bank knows the end and T3 cannot move it.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, token_exp: "11:10", decision: D1, decision_end: "10:40", presented: false}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+    - execute: {time: "10:35"}
+      check: {time: "10:35", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: authority_status_stale}
+        call: {state: pending, reason: awaiting_authorised_approver}
+        executions: 0
+    - present: {token: T3, decision: D1, decision_end: "11:30", time: "10:45"}
+      check: {time: "10:45", authority_status: {AUTH-BOB: valid, issued_at: "10:45"}}
+      expect:
+        evidence: {result: rejected, reason: decision_ended}
+        call: {state: pending, reason: awaiting_authorised_approver}
+        executions: 0
+
+case_11k:   # Tomohiro: two signatories; the first one's decision ends before the call is paid
+  authority: [AUTH-BOB-JOINT, AUTH-CAROL-JOINT]
+  notes: >
+    Rule 8 for every approval that counts, not only the last one received. Bob's decision ends at
+    10:15 and Carol's at 11:00. Nobody's authority changes, so case 14 does not catch this. Carol's
+    approval still counts when Bob decides again. An `execute` step here gives no evidence result,
+    because it re-checks two approvals.
+  11k-second-after-end:
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1, decision_end: "10:15"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-JOINT: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending, reason: awaiting_second_signatory}, executions: 0}
+      - approve: {by: carol, proposal: P1, approval_time: "10:20", token: T2, decision: D2, decision_end: "11:00"}
+        check: {time: "10:20", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:20"}}
+        expect: {evidence: {result: accepted}, call: {state: pending, reason: awaiting_second_signatory}, executions: 0}
+      - approve: {by: bob, proposal: P1, approval_time: "10:30", token: T3, decision: D3, decision_end: "10:45"}   # a new decision
+        check: {time: "10:30", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:30"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+  11k-execute-after-end:   # Carol approves in time, but the call is first executed after Bob's end
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1, decision_end: "10:15"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-JOINT: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending, reason: awaiting_second_signatory}, executions: 0}
+      - approve: {by: carol, proposal: P1, approval_time: "10:14", token: T2, decision: D2, decision_end: "11:00", presented: false}
+        check: {time: "10:14", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:14"}}
+        expect: {evidence: {result: accepted}, call: {state: pending}, executions: 0}
+      - execute: {time: "10:20"}
+        check: {time: "10:20", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:20"}}
+        expect: {call: {state: pending, reason: awaiting_second_signatory}, executions: 0}
+  11k-before-end:   # control
+    steps:
+      - approve: {by: bob, proposal: P1, approval_time: "10:10", token: T1, decision: D1, decision_end: "10:15"}
+        check: {time: "10:10", authority_status: {AUTH-BOB-JOINT: valid, issued_at: "10:10"}}
+        expect: {evidence: {result: accepted}, call: {state: pending, reason: awaiting_second_signatory}, executions: 0}
+      - approve: {by: carol, proposal: P1, approval_time: "10:14", token: T2, decision: D2, decision_end: "11:00"}
+        check: {time: "10:14", authority_status: {AUTH-BOB-JOINT: valid, AUTH-CAROL-JOINT: valid, issued_at: "10:14"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}, executions: 1, result: R1}
+
+case_12:   # Kai: who decided, the person or supervision policy
+  authority: [AUTH-BOB]
+  requires: person   # the bank asked for a decision made by a person on this proposal
+  notes: >
+    Every token names Bob as the person. At 10:10 the SS answered allow under a standing answer
+    Bob gave on an earlier payment (Supervision, Reach of an Answer, apply: mission); nobody was
+    shown P1. The auth token as drafted has no member that says who decided (open point 4).
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", origin: policy}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: decided_by_policy}
+        call: {state: pending, reason: awaiting_authorised_approver}
+  then_either:
+    12a:   # Bob decides on P1 himself (control)
+      - approve: {by: bob, proposal: P1, approval_time: "10:20", origin: person}
+        check: {time: "10:20", authority_status: {AUTH-BOB: valid, issued_at: "10:20"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+    12b:   # the evidence does not say who decided, as with today's tokens
+      - approve: {by: bob, proposal: P1, approval_time: "10:20", origin: unstated}
+        check: {time: "10:20", authority_status: {AUTH-BOB: valid, issued_at: "10:20"}}
+        expect:
+          evidence: {result: rejected, reason: decision_origin_missing}
+          call: {state: pending, reason: awaiting_authorised_approver}
+
+case_13:   # Kai: approval evidence the requesting agent made itself
+  authority: [AUTH-BOB]
+  notes: >
+    The approval names Bob exactly (ps.example, b-2002) but is signed with the agent's own key,
+    the key the auth token's cnf names, not by the approval evidence's issuer.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10", signed_by: agent}
+      check: {time: "10:10", authority_status: {AUTH-BOB: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: approval_not_issuer_signed}
+        call: {state: pending, reason: awaiting_authorised_approver}
+  then_either:
+    13a:   # the same approval, signed by the issuer (control)
+      - approve: {by: bob, proposal: P1, approval_time: "10:20", signed_by: issuer}
+        check: {time: "10:20", authority_status: {AUTH-BOB: valid, issued_at: "10:20"}}
+        expect: {evidence: {result: accepted}, call: {state: executed}}
+
+case_14:   # Kai: two signatories; the first one's authority is revoked before the second approves
+  authority: [AUTH-BOB-JOINT, AUTH-CAROL-JOINT, AUTH-DAVE-JOINT]
+  notes: >
+    AUTH-BOB-JOINT is revoked at 10:15, after Bob's approval and before Carol's. A resource that
+    re-checks at execution only the approval it has just received executes at 10:20 (rule 3).
+    Dave's approval completes a valid pair.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB-JOINT: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: accepted}
+        call: {state: pending, reason: awaiting_second_signatory}
+    - approve: {by: carol, proposal: P1, approval_time: "10:20"}
+      check: {time: "10:20", authority_status: {AUTH-BOB-JOINT: revoked, revoked_at: "10:15", AUTH-CAROL-JOINT: valid, issued_at: "10:20"}}
+      expect:
+        evidence: {result: accepted}
+        call: {state: pending, reason: awaiting_second_signatory}
+    - approve: {by: dave, proposal: P1, approval_time: "10:30"}
+      check: {time: "10:30", authority_status: {AUTH-BOB-JOINT: revoked, revoked_at: "10:15", AUTH-CAROL-JOINT: valid, AUTH-DAVE-JOINT: valid, issued_at: "10:30"}}
+      expect: {evidence: {result: accepted}, call: {state: executed}}
+
+case_15:   # Kai: same subject value, different PS
+  authority: [AUTH-BOB-OTHERPS]
+  notes: >
+    AUTH-BOB-OTHERPS names sub b-2002 at other-ps.example. Bob's approval names sub b-2002 at
+    ps.example. A sub is unique only within its PS (Protocol, Auth Token Structure), so this is a
+    different person. A resource that matches on sub alone accepts here and fails the case.
+  steps:
+    - approve: {by: bob, proposal: P1, approval_time: "10:10"}
+      check: {time: "10:10", authority_status: {AUTH-BOB-OTHERPS: valid, issued_at: "10:10"}}
+      expect:
+        evidence: {result: rejected, reason: approver_not_authority_subject}
+        call: {state: pending, reason: awaiting_authorised_approver}
+
+case_16:   # Dan: the PS checks a token an AS issued from a decision the PS recorded
+  verdict_by: ps
+  ps_record: {decision: D1, by: bob, proposal: P1, decision_end: "12:00"}
+  notes: >
+    The other cases give the resource's verdict. This one gives the PS's, before it returns the
+    token to the agent (Protocol, Auth Token Delivery). At 11:30 the PS asks the AS for a
+    replacement token for D1. Only the end in the returned token differs between the two. Once the
+    bank has dropped its record of D1, it cannot tell that the end moved, but the PS still can.
+  16a:   # the end is the one the PS recorded
+    steps:
+      - as_returns: {token: T3, decision: D1, decision_end: "12:00", time: "11:30"}
+        expect: {delivery: {result: delivered}}
+  16b:   # the end has moved
+    steps:
+      - as_returns: {token: T3, decision: D1, decision_end: "13:00", time: "11:30"}
+        expect: {delivery: {result: withheld, reason: decision_end_changed}}
